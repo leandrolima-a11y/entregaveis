@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Jornada Ame — Do Início à Escala</title>
+  <style>
+    :root {
+      --mvp-color: #a78bfa;
+      --pdt-color: #60a5fa;
+      --paa-color: #34d399;
+      --bg-dark: #0d0d1c;
+      --card-bg: #13132a;
+      --border: #22223a;
+      --text-dim: #7070a0;
+      --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    
+    body {
+      font-family: 'Inter', 'Segoe UI', sans-serif;
+      background: var(--bg-dark);
+      color: #e0e0f0;
+      line-height: 1.6;
+      padding: 48px 20px 80px;
+    }
+
+    /* ── HEADER ── */
+    header { text-align: center; margin-bottom: 52px; }
+    header h1 {
+      font-size: 2.3rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #fff 0%, var(--pdt-color) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    header p { color: var(--text-dim); margin-top: 10px; }
+
+    /* ── TIMELINE ── */
+    .timeline-wrap { max-width: 820px; margin: 0 auto 60px; }
+    .timeline-track { display: flex; height: 12px; border-radius: 99px; overflow: hidden; background: #1e1e38; }
+    .tl-seg { height: 100%; transition: var(--transition); }
+    .tl-seg.mvp { background: var(--mvp-color); flex: 3; }
+    .tl-seg.pdt { background: var(--pdt-color); flex: 6; }
+    .tl-seg.paa { background: var(--paa-color); flex: 3; }
+    
+    .timeline-labels { display: flex; margin-top: 15px; justify-content: space-between; }
+    .tl-lbl { font-size: 0.75rem; font-weight: 700; text-align: center; flex: 1; }
+    .tl-lbl.mvp { color: var(--mvp-color); }
+    .tl-lbl.pdt { color: var(--pdt-color); }
+    .tl-lbl.paa { color: var(--paa-color); }
+
+    /* ── PRICING CARDS ── */
+    .pricing-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 20px;
+      max-width: 1000px;
+      margin: 0 auto 60px;
+    }
+
+    .price-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 30px;
+      display: flex;
+      flex-direction: column;
+      transition: var(--transition);
+    }
+    .price-card.featured { border-color: var(--paa-color); position: relative; }
+    .price-card.featured::before {
+      content: "MELHOR VALOR";
+      position: absolute; top: -12px; right: 20px;
+      background: var(--paa-color); color: #000;
+      font-size: 0.65rem; font-weight: 900; padding: 4px 10px; border-radius: 5px;
+    }
+
+    .plan-badge { font-size: 0.7rem; font-weight: 800; padding: 4px 12px; border-radius: 99px; width: fit-content; margin-bottom: 15px; }
+    .mvp-b { background: rgba(167, 139, 250, 0.1); color: var(--mvp-color); }
+    .pdt-b { background: rgba(96, 165, 250, 0.1); color: var(--pdt-color); }
+    .paa-b { background: rgba(52, 211, 153, 0.1); color: var(--paa-color); }
+
+    .price-val { font-size: 1.8rem; font-weight: 800; margin-bottom: 5px; }
+    .price-sub { font-size: 0.85rem; color: var(--text-dim); margin-bottom: 20px; }
+
+    .upgrade-box {
+      margin-top: auto;
+      padding-top: 20px;
+      border-top: 1px dashed var(--border);
+      font-size: 0.8rem;
+    }
+    .upgrade-box b { color: #fff; display: block; margin-bottom: 2px; }
+    .upgrade-box span { color: var(--text-dim); font-style: italic; }
+
+    /* ── COMPARISON TABLE ── */
+    .section-title { text-align: center; margin-bottom: 30px; color: #fff; font-size: 1.5rem; }
+    .support-table-container { 
+      max-width: 1000px; 
+      margin: 0 auto 80px; 
+      overflow-x: auto; 
+      background: var(--card-bg); 
+      border-radius: 16px; 
+      border: 1px solid var(--border); 
+    }
+    
+    table { width: 100%; border-collapse: collapse; min-width: 650px; }
+    th, td { padding: 16px 20px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { color: var(--text-dim); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; }
+    
+    .feature-group { background: rgba(255,255,255,0.02); font-weight: 700; color: var(--pdt-color); font-size: 0.85rem; }
+    .check { color: var(--paa-color); font-weight: bold; font-size: 1.1rem; }
+    .dash { color: #3a3a60; font-weight: bold; }
+    .td-center { text-align: center; }
+
+    /* ── EXPLORAÇÃO DETALHADA (ACCORDION) ── */
+    .details-container { max-width: 820px; margin: 0 auto; }
+    .group-label { 
+      font-size: 0.7rem; font-weight: 800; text-transform: uppercase; letter-spacing: 1.5px;
+      color: var(--text-dim); margin: 40px 0 15px 5px; display: flex; align-items: center; gap: 10px;
+    }
+    .group-label::after { content: ""; flex: 1; height: 1px; background: var(--border); }
+
+    .acc-item { background: var(--card-bg); border: 1px solid var(--border); border-radius: 12px; margin-bottom: 8px; overflow: hidden; }
+    .acc-header {
+      width: 100%; padding: 18px 24px; background: none; border: none;
+      color: #d0d0ee; display: flex; justify-content: space-between; align-items: center;
+      cursor: pointer; font-weight: 600; text-align: left; transition: var(--transition);
+    }
+    .acc-header:hover { background: rgba(255,255,255,0.03); }
+    .chevron { font-size: 0.8rem; color: var(--text-dim); transition: var(--transition); }
+
+    .acc-content { max-height: 0; overflow: hidden; transition: max-height 0.6s ease; background: rgba(0,0,0,0.15); }
+    .acc-inner { padding: 20px 24px; color: #a0a0c0; font-size: 0.9rem; border-top: 1px solid var(--border); }
+    
+    .acc-inner ul { margin-top: 10px; margin-bottom: 10px; padding-left: 20px; }
+    .acc-inner li { margin-bottom: 8px; }
+    .acc-inner strong { color: #e0e0f0; }
+
+    .acc-item.open .chevron { transform: rotate(180deg); }
+    .acc-item.open .acc-content { max-height: 1200px; }
+
+    footer { text-align: center; margin-top: 80px; color: var(--text-dim); font-size: 0.8rem; }
+
+    @media (max-width: 600px) {
+      header h1 { font-size: 1.8rem; }
+      .pricing-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>Jornada de Aprendizado Ame</h1>
+  <p>De uma operação a um negócio real na Amazon</p>
+</header>
+
+<div class="timeline-wrap">
+  <div class="timeline-track">
+    <div class="tl-seg mvp"></div>
+    <div class="tl-seg pdt"></div>
+    <div class="tl-seg paa"></div>
+  </div>
+  <div class="timeline-labels">
+    <div class="tl-lbl mvp">MVP<br>3 meses</div>
+    <div class="tl-lbl pdt">PDT<br>6 meses</div>
+    <div class="tl-lbl paa">PAA<br>3 meses</div>
+  </div>
+</div>
+
+<div class="pricing-grid">
+  <div class="price-card">
+    <div class="plan-badge mvp-b">MVP</div>
+    <div class="price-val">R$ 4.500</div>
+    <div class="price-sub">R$ 1.500/mês · 3 meses</div>
+    <div class="upgrade-box">
+      <b>Upgrade para PDT</b>
+      <span>+ R$ 20.500 (+ R$ 3.416/mês)</span>
+    </div>
+  </div>
+
+  <div class="price-card">
+    <div class="plan-badge pdt-b">PDT DIRETO</div>
+    <div class="price-val">R$ 22.500</div>
+    <div class="price-sub">R$ 2.500/mês · 9 meses</div>
+    <div class="upgrade-box">
+      <b>Upgrade para PAA</b>
+      <span>+ R$ 9.000 (+ R$ 3.000/mês)</span>
+    </div>
+  </div>
+
+  <div class="price-card featured">
+    <div class="plan-badge paa-b">PAA DIRETO</div>
+    <div class="price-val">R$ 30.000</div>
+    <div class="price-sub">R$ 2.500/mês · 12 meses</div>
+    <div class="upgrade-box">
+      <b style="color: var(--paa-color)">Melhor Custo-Benefício</b>
+      <span>Acesso total imediato</span>
+    </div>
+  </div>
+</div>
+
+<h2 class="section-title">Resumo de Entregas e Suporte</h2>
+<div class="support-table-container">
+  <table>
+    <thead>
+      <tr>
+        <th>Recurso / Entrega</th>
+        <th class="td-center" style="color: var(--mvp-color)">MVP</th>
+        <th class="td-center" style="color: var(--pdt-color)">PDT</th>
+        <th class="td-center" style="color: var(--paa-color)">PAA</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr class="feature-group"><td colspan="4">📚 Trilhas de Conhecimento</td></tr>
+      <tr>
+        <td>🚀 Trilha de Start</td>
+        <td class="td-center check">✔</td>
+        <td class="td-center check">✔</td>
+        <td class="td-center check">✔</td>
+      </tr>
+      <tr>
+        <td>🏗️ Trilha de Estruturação</td>
+        <td class="td-center dash">—</td>
+        <td class="td-center check">✔</td>
+        <td class="td-center check">✔</td>
+      </tr>
+      <tr>
+        <td>📈 Trilha de Escala</td>
+        <td class="td-center dash">—</td>
+        <td class="td-center dash">—</td>
+        <td class="td-center check">✔</td>
+      </tr>
+
+      <tr class="feature-group"><td colspan="4">⚡ Aceleradores & Materiais</td></tr>
+      <tr>
+        <td>Ame AI + Plano de Ação</td>
+        <td class="td-center check">✔</td>
+        <td class="td-center check">✔</td>
+        <td class="td-center check">✔</td>
+      </tr>
+      <tr>
+        <td>Swipe File ADS + Planilhas</td>
+        <td class="td-center dash">—</td>
+        <td class="td-center check">✔</td>
+        <td class="td-center check">✔</td>
+      </tr>
+      <tr>
+        <td>Importação de Estrutura</td>
+        <td class="td-center dash">—</td>
+        <td class="td-center dash">—</td>
+        <td class="td-center check">✔</td>
+      </tr>
+
+      <tr class="feature-group"><td colspan="4">🤝 Suporte e Acompanhamento</td></tr>
+      <tr>
+        <td>Grupo de Network & Hot Seats</td>
+        <td class="td-center dash">—</td>
+        <td class="td-center check">✔</td>
+        <td class="td-center check">✔</td>
+      </tr>
+      <tr>
+        <td>Tutorias Individuais</td>
+        <td class="td-center dash">—</td>
+        <td class="td-center" style="color: #c0c0e0;">3 reuniões</td>
+        <td class="td-center" style="color: #c0c0e0;">6 reuniões</td>
+      </tr>
+      <tr>
+        <td>Calls Estratégicas</td>
+        <td class="td-center dash">—</td>
+        <td class="td-center" style="color: #c0c0e0;">1 call</td>
+        <td class="td-center" style="color: #c0c0e0;">2 calls</td>
+      </tr>
+      <tr>
+        <td>Imersão + Profitstack + Contabilidade</td>
+        <td class="td-center dash">—</td>
+        <td class="td-center dash">—</td>
+        <td class="td-center check">✔</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<h2 class="section-title">Exploração Detalhada</h2>
+<div class="details-container">
+  
+  <div class="group-label">Nível 1: MVP</div>
+  <div class="acc-item">
+    <button class="acc-header" onclick="toggleAcc(this)">
+      <span>🚀 Trilha de Start</span>
+      <span class="chevron">▼</span>
+    </button>
+    <div class="acc-content">
+      <div class="acc-inner">
+        Focada em iniciantes, garante a base sólida para os primeiros passos na Amazon. Inclui aulas fundamentais sobre:
+        <ul>
+          <li><strong>Estruturação Inicial:</strong> Criação de CNPJ e Loja.</li>
+          <li><strong>Logística:</strong> FBA (Fulfillment by Amazon) vs FBM (Fulfillment by Merchant).</li>
+          <li><strong>Mineração e Prospecção:</strong> Busca de produtos, scripts de abordagem e emissão de notas.</li>
+          <li><strong>Negociação e Vendas:</strong> Contato com fornecedores, Buy Box e KPIs básicos (ROI).</li>
+          <li><strong>Criação de Anúncios:</strong> Teoria e prática de Listing.</li>
+          <li><strong>Gestão:</strong> Financeiro básico, reinvestimento e benefícios (Seller Rewards).</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="acc-item">
+    <button class="acc-header" onclick="toggleAcc(this)">
+      <span>🤖 Ame AI + Plano de Ação</span>
+      <span class="chevron">▼</span>
+    </button>
+    <div class="acc-content">
+      <div class="acc-inner">
+        Aceleração tecnológica e direcionamento personalizado desde o primeiro dia.
+        <ul>
+          <li><strong>Ame AI:</strong> Inteligência Artificial exclusiva, treinada com estratégias validadas da Amazon para suporte rápido e assertivo.</li>
+          <li><strong>Plano de Ação:</strong> Foco em resolver problemas imediatos. Inclui análise de viabilidade, definição de margem alvo, indicação de aulas específicas e um documento formal com checkpoints de acompanhamento.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="group-label">Nível 2: PDT (Inclui tudo do MVP)</div>
+  <div class="acc-item">
+    <button class="acc-header" onclick="toggleAcc(this)">
+      <span>🏗️ Trilha de Estruturação</span>
+      <span class="chevron">▼</span>
+    </button>
+    <div class="acc-content">
+      <div class="acc-inner">
+        Aprimore a estrutura do seu negócio e profissionalize as vendas (ideal para nível intermediário).
+        <ul>
+          <li><strong>Mineração Avançada:</strong> Prospecção focada em genéricos e nichos concorridos.</li>
+          <li><strong>Otimização de Catálogo:</strong> Listing avançado, SEO minucioso e desenvolvimento de Conteúdo A+.</li>
+          <li><strong>Tráfego Pago (Ads):</strong> Estruturação de campanhas automáticas e manuais para aumentar alcance.</li>
+          <li><strong>Gestão Avançada:</strong> Análise de DRE, fluxo de caixa real e gestão correta de impostos.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="acc-item">
+    <button class="acc-header" onclick="toggleAcc(this)">
+      <span>👥 Network, Hot Seats & Mentorias A+</span>
+      <span class="chevron">▼</span>
+    </button>
+    <div class="acc-content">
+      <div class="acc-inner">
+        Acesse o ecossistema e acelere através da troca de experiências.
+        <ul>
+          <li><strong>Grupo de Network:</strong> Espaço exclusivo para formar parcerias e trocar fornecedores.</li>
+          <li><strong>Encontros Ao Vivo:</strong> 12 sessões mensais de "Hot Seats" (análises aprofundadas) + 12 encontros mensais de Conteúdo e Dúvidas ao vivo.</li>
+          <li><strong>Mentorias A+:</strong> Acesso a todo o acervo histórico das gravações de imersões passadas.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="acc-item">
+    <button class="acc-header" onclick="toggleAcc(this)">
+      <span>📊 Tutorias e Calls Estratégicas (PDT)</span>
+      <span class="chevron">▼</span>
+    </button>
+    <div class="acc-content">
+      <div class="acc-inner">
+        Acompanhamento próximo para garantir que o conhecimento vire resultado prático.
+        <ul>
+          <li><strong>Tutorias Individuais:</strong> 3 reuniões de call individual durante a jornada para solucionar dúvidas operacionais específicas.</li>
+          <li><strong>Call Estratégica:</strong> 1 chamada ativa da nossa equipe garantindo o cumprimento do seu plano de ação e métricas.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="acc-item">
+    <button class="acc-header" onclick="toggleAcc(this)">
+      <span>📂 Swipe File ADS + Planilhas</span>
+      <span class="chevron">▼</span>
+    </button>
+    <div class="acc-content">
+      <div class="acc-inner">
+        Ferramentas e templates testados e aprovados pela Ame.
+        <ul>
+          <li><strong>Swipe File Ads:</strong> 6 modelos validados de anúncios prontos para replicar, acompanhados de aulas explicativas e uso de IA para otimização visual.</li>
+          <li><strong>Planilhas de Performance:</strong> Gestão de estoque e métricas exclusivas para analisar seu crescimento.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="group-label">Nível 3: PAA (A Experiência Completa)</div>
+  <div class="acc-item">
+    <button class="acc-header" onclick="toggleAcc(this)">
+      <span>📈 Trilha de Escala</span>
+      <span class="chevron">▼</span>
+    </button>
+    <div class="acc-content">
+      <div class="acc-inner">
+        Para vendedores avançados: transforme vendas altas em um negócio robusto.
+        <ul>
+          <li><strong>Produto e Mercado:</strong> Desenvolvimento de Marca Própria (Private Label) e processos complexos de Importação.</li>
+          <li><strong>Tráfego em Escala:</strong> Gestão de múltiplos grupos de ADS e táticas agressivas de mercado.</li>
+          <li><strong>Desenvolvimento Empresarial:</strong> Planejamento estratégico anual, estruturação de RH, gestão de equipe e planejamento tributário avançado.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="acc-item">
+    <button class="acc-header" onclick="toggleAcc(this)">
+      <span>🎓 Treinamento Gestor Marketplace</span>
+      <span class="chevron">▼</span>
+    </button>
+    <div class="acc-content">
+      <div class="acc-inner">
+        Lives semanais contínuas para formar verdadeiros gestores de operação (toda quinta-feira). Aborda visão estratégica de longo prazo sobre KPIs, Mineração, Publicidade Paga e Novas Oportunidades. Ideal para você ou para treinar quem vai tocar sua operação.
+      </div>
+    </div>
+  </div>
+  <div class="acc-item">
+    <button class="acc-header" onclick="toggleAcc(this)">
+      <span>📱 Profitstack + Contabilidade + Imersão</span>
+      <span class="chevron">▼</span>
+    </button>
+    <div class="acc-content">
+      <div class="acc-inner">
+        As alianças estratégicas e ferramentas do mais alto nível do PAA.
+        <ul>
+          <li><strong>Profitstack (30 dias):</strong> Analytics real-time para Amazon Brasil. Calcule margens por ASIN, descontos ocultos (fees) e evite prejuízos operacionais.</li>
+          <li><strong>Contabilidade:</strong> 30 dias de suporte gratuito para abertura/reestruturação da sua empresa.</li>
+          <li><strong>Imersão Ame Educa:</strong> Acesso ao evento presencial de altíssimo impacto em Outubro, dentro da própria sede da Amazon.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="acc-item">
+    <button class="acc-header" onclick="toggleAcc(this)">
+      <span>🎯 Tutorias e Calls Extras (PAA)</span>
+      <span class="chevron">▼</span>
+    </button>
+    <div class="acc-content">
+      <div class="acc-inner">
+        O suporte total que justifica o investimento e garante que você não trave na escala.
+        <ul>
+          <li><strong>Mais Tutorias:</strong> +3 encontros individuais (totalizando 6 no programa) para direcionamento avançado em private label ou escala.</li>
+          <li><strong>Mais Calls Estratégicas:</strong> +1 chamada de revisão ativa (totalizando 2) para reajustar as metas do ano e auditar resultados.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="acc-item">
+    <button class="acc-header" onclick="toggleAcc(this)">
+      <span>🚢 Importação de Estrutura</span>
+      <span class="chevron">▼</span>
+    </button>
+    <div class="acc-content">
+      <div class="acc-inner">
+        Se você já opera em outro lugar (Mercado Livre, Shopee ou loja física), nosso suporte técnico pega na sua mão para migrar os SKUs, integrando tudo na Amazon e nas ferramentas de gestão da Ame. Não perca tempo recomeçando do zero.
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<footer>
+  <p>Ecossistema Ame © 2024 · Formando donos de negócios, não apenas operadores.</p>
+</footer>
+
+<script>
+  function toggleAcc(btn) {
+    const item = btn.parentElement;
+    item.classList.toggle('open');
+  }
+</script>
+
+</body>
+</html>
